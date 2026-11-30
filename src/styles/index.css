@@ -1,0 +1,233 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --scroll-progress: 0;
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    min-height: 100%;
+    background-color: #080b12;
+  }
+
+  body {
+    @apply font-display text-paper antialiased;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: #00d4ff;
+    color: #080b12;
+  }
+
+  :focus-visible {
+    outline: 2px solid #00d4ff;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #080b12;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1b2637;
+    border: 3px solid #080b12;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2a3a50;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto !important;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+  }
+
+  .mono-label {
+    @apply font-mono text-[10px] uppercase tracking-label text-silver sm:text-[11px];
+  }
+
+  .hairline {
+    @apply h-px w-full bg-white/10;
+  }
+
+  .glass-card {
+    @apply relative overflow-hidden rounded-xl border border-white/[0.08] bg-navy/45 backdrop-blur-md transition duration-300;
+  }
+
+  .glass-card:hover,
+  .glass-card:focus-within {
+    @apply border-cyan/40 bg-navy/60;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-cyan px-6 py-3 font-mono text-[11px] uppercase tracking-label text-midnight transition hover:bg-ice focus-visible:bg-ice;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-3 font-mono text-[11px] uppercase tracking-label text-paper transition hover:border-cyan/60 hover:text-cyan;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-silver;
+  }
+
+  .nav-link {
+    @apply relative font-mono text-[10px] uppercase tracking-label text-silver transition-colors hover:text-paper;
+  }
+}
+
+/* Full-screen fixed layers */
+.scene-layer {
+  contain: strict;
+}
+
+/* three.js forces touch-action: none on its canvas; allow vertical page
+   scrolling on touch devices while keeping taps available for 3D objects. */
+.scene-layer canvas {
+  touch-action: pan-y !important;
+}
+
+.section-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 11, 18, 0.95) 0%,
+    rgba(8, 11, 18, 0.84) 45%,
+    rgba(8, 11, 18, 0.95) 100%
+  );
+}
+
+@media (min-width: 768px) {
+  .section-scrim {
+    background:
+      radial-gradient(
+        120% 90% at 16% 42%,
+        rgba(8, 11, 18, 0.97) 0%,
+        rgba(8, 11, 18, 0.88) 32%,
+        rgba(8, 11, 18, 0.42) 60%,
+        rgba(8, 11, 18, 0) 80%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(8, 11, 18, 0.55) 0%,
+        transparent 20%,
+        transparent 78%,
+        rgba(8, 11, 18, 0.6) 100%
+      );
+  }
+}
+
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 45;
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(0, 212, 255, 0.25), #00d4ff);
+  will-change: transform;
+}
+
+/* Grain + vignette, purely decorative */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  opacity: 0.032;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 46%,
+    transparent 38%,
+    rgba(8, 11, 18, 0.42) 82%,
+    rgba(8, 11, 18, 0.72) 100%
+  );
+}
+
+/* Intro curtain progress */
+.intro-load {
+  transform-origin: 0 50%;
+  animation: intro-load 1.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes intro-load {
+  0% {
+    transform: scaleX(0);
+  }
+  70% {
+    transform: scaleX(0.82);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* Blueprint artwork */
+.motif-live {
+  animation: motif-breathe 6s ease-in-out infinite;
+}
+
+@keyframes motif-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Fine dotted separator used in metadata rows */
+.dotted-rule {
+  background-image: radial-gradient(rgba(137, 149, 167, 0.5) 0.6px, transparent 0.6px);
+  background-size: 7px 1px;
+  background-repeat: repeat-x;
+}
+
+/* Prevent text selection on the decorative scroll cue */
+.no-select {
+  user-select: none;
+}
