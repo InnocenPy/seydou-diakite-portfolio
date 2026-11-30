@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="13" fill="#080B12"/>
+  <rect x="6.5" y="6.5" width="51" height="51" rx="8" fill="none" stroke="#00D4FF" stroke-opacity="0.45"/>
+  <path d="M14 20V14h6M50 20V14h-6M14 44v6h6M50 44v6h-6" fill="none" stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M0 25h6M0 39h6M64 25h-6M64 39h-6" stroke="#00D4FF" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="32" y="39" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="19" font-weight="500" letter-spacing="1" fill="#00D4FF">SD</text>
+</svg>
