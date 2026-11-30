@@ -1,4 +1,5 @@
 import { portfolio } from '../../config/portfolio.config'
+import { publicUrl } from '../../utils/assets'
 import { Reveal } from '../ui/Reveal'
 import { SectionHeading } from '../ui/SectionHeading'
 
@@ -51,6 +52,20 @@ export function About() {
                 </div>
               ))}
             </dl>
+          </Reveal>
+
+          <Reveal className="mt-10">
+            <a
+              href={publicUrl(portfolio.cv.href)}
+              download={portfolio.cv.fileName}
+              className="group inline-flex items-center gap-2.5 rounded-full border border-white/[0.12] px-4 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-silver transition hover:border-cyan/50 hover:text-cyan"
+            >
+              <span aria-hidden="true" className="text-cyan">
+                ↓
+              </span>
+              {portfolio.cv.label}
+              <span className="text-silver/60">· {portfolio.cv.meta}</span>
+            </a>
           </Reveal>
 
           <div className="mt-14">

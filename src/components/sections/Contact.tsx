@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { portfolio } from '../../config/portfolio.config'
 import { playBlip } from '../../services/audio'
+import { publicUrl } from '../../utils/assets'
 import { ContactForm } from './ContactForm'
 import { Reveal } from '../ui/Reveal'
 
@@ -84,6 +85,14 @@ export function Contact() {
               >
                 {copied ? 'Copied' : 'Copy email'}
               </button>
+              <a
+                href={publicUrl(portfolio.cv.href)}
+                download={portfolio.cv.fileName}
+                className="btn-ghost inline-flex items-center gap-2"
+              >
+                <span aria-hidden="true">↓</span>
+                Download CV
+              </a>
             </div>
           </Reveal>
 

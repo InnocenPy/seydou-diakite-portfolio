@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { portfolio } from '../../config/portfolio.config'
 import { useReducedMotion } from '../../hooks/useMediaQuery'
 import { scrollToSection } from '../../three/controllers/scroll'
+import { publicUrl } from '../../utils/assets'
 import { ScrollCue } from '../ui/ScrollCue'
 
 export function Hero() {
@@ -12,22 +13,45 @@ export function Hero() {
   useLayoutEffect(() => {
     if (reducedMotion || !scope.current) return
     const context = gsap.context(() => {
-      gsap.from('[data-hero-line]', {
-        y: 36,
-        opacity: 0,
-        duration: 1.15,
-        stagger: 0.1,
-        delay: 1.2,
-        ease: 'power3.out',
-      })
-      gsap.from('[data-hero-cta]', {
-        y: 18,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.09,
-        delay: 1.85,
-        ease: 'power2.out',
-      })
+      // Explicit from/to values: `from` reads the end value from computed
+      // styles, which CSS transitions (opacity/transform) can corrupt.
+      gsap.fromTo(
+        '[data-hero-line]',
+        { y: 36, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 1.15,
+          stagger: 0.1,
+          delay: 1.2,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        },
+      )
+      gsap.fromTo(
+        '[data-hero-actions]',
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.9,
+          delay: 1.85,
+          ease: 'power2.out',
+          clearProps: 'transform',
+        },
+      )
+      gsap.fromTo(
+        '[data-hero-meta]',
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.9,
+          delay: 2.05,
+          ease: 'power2.out',
+          clearProps: 'transform',
+        },
+      )
     }, scope)
     return () => context.revert()
   }, [reducedMotion])
@@ -85,9 +109,8 @@ export function Hero() {
             {portfolio.baseline}
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-3">
+          <div data-hero-actions className="mt-9 flex flex-wrap items-center gap-3">
             <a
-              data-hero-cta
               href="#work"
               onClick={(event) => {
                 event.preventDefault()
@@ -99,7 +122,6 @@ export function Hero() {
               <span aria-hidden="true">↘</span>
             </a>
             <a
-              data-hero-cta
               href="#contact"
               onClick={(event) => {
                 event.preventDefault()
@@ -109,10 +131,24 @@ export function Hero() {
             >
               Start a conversation
             </a>
+            <a
+              href={publicUrl(portfolio.cv.href)}
+              download={portfolio.cv.fileName}
+              className="group inline-flex items-center gap-2 rounded-full px-2 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-silver transition hover:text-cyan"
+            >
+              {portfolio.cv.label}
+              <span
+                aria-hidden="true"
+                className="transition-transform duration-300 group-hover:translate-y-0.5"
+              >
+                ↓
+              </span>
+              <span className="sr-only">— PDF document</span>
+            </a>
           </div>
 
           <div
-            data-hero-cta
+            data-hero-meta
             className="mt-12 flex max-w-md flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-5"
           >
             <span className="mono-label text-[9px]">

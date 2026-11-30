@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "postbuild": "node scripts/set-site-url.mjs",
     "preview": "vite preview --port 4174",
     "typecheck": "tsc --noEmit"
   },

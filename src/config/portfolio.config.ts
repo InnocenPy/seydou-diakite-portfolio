@@ -24,6 +24,14 @@ export const portfolio = {
   availability: 'Full-stack · Architecture · Interfaces',
   copyright: `© ${new Date().getFullYear()} Seydou Diakite`,
 
+  /** Résumé. `href` is resolved against the build base path at render time. */
+  cv: {
+    href: 'cv/seydou-diakite-cv.pdf',
+    fileName: 'Seydou-Diakite-CV.pdf',
+    label: 'Download CV',
+    meta: 'PDF',
+  },
+
   seo: {
     title: 'Seydou Diakite | Full-Stack Developer.',
     description:

@@ -1,5 +1,6 @@
 import { portfolio } from '../../config/portfolio.config'
 import { scrollToSection } from '../../three/controllers/scroll'
+import { publicUrl } from '../../utils/assets'
 
 export function Footer() {
   return (
@@ -32,6 +33,19 @@ export function Footer() {
           <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-silver">
             {portfolio.location}
           </p>
+          <a
+            href={publicUrl(portfolio.cv.href)}
+            download={portfolio.cv.fileName}
+            className="group inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-silver transition hover:text-cyan"
+          >
+            Download CV
+            <span
+              aria-hidden="true"
+              className="transition-transform group-hover:translate-y-0.5"
+            >
+              ↓
+            </span>
+          </a>
           <button
             type="button"
             onClick={() => scrollToSection('hero')}

@@ -61,8 +61,10 @@ viewport avant la section suivante. Le scroll natif est conservé ; un lissage
 ```
 portfolio/
 ├─ index.html                  SEO, Open Graph, JSON-LD, favicon, noscript
-├─ public/                     favicon, manifest, robots, sitemap, og.png
+├─ public/                     favicon, manifest, robots, sitemap, og.png, cv/
 ├─ scripts/make-og.ps1         génération de l'image Open Graph (Windows)
+├─ scripts/set-site-url.mjs    injection du domaine réel après le build
+├─ .github/workflows/deploy.yml  déploiement GitHub Pages
 ├─ src/
 │  ├─ config/
 │  │  ├─ portfolio.config.ts   identité, textes, sections, stations caméra
@@ -83,6 +85,7 @@ portfolio/
 │  ├─ visuals/motifs.ts        illustrations blueprint originales
 │  ├─ hooks/                   media queries, reduced motion
 │  ├─ utils/webgl.ts           détection WebGL sans contexte résiduel
+│  ├─ utils/assets.ts           résolution des fichiers publics (base Vite)
 │  └─ styles/index.css         tokens, scrims, grain, animations
 └─ dist/                       build de production
 ```
@@ -129,13 +132,30 @@ Les stations doivent rester dans l'ordre de `sectionOrder`
 est mesurée au chargement et au resize : modifier le contenu ne casse pas le
 synchronisme, mais déplacer une section impose de garder ce même ordre.
 
+### CV / résumé
+
+Le CV est un PDF servi depuis `public/cv/seydou-diakite-cv.pdf` et proposé à
+quatre endroits : hero (action tertiaire), section About, section Contact et
+pied de page. Le lien utilise l'attribut `download` et un nom de fichier propre
+(`Seydou-Diakite-CV.pdf`), sans passer par un service tiers.
+
+- Remplacer le PDF : écraser `public/cv/seydou-diakite-cv.pdf` (garder le même
+  nom), puis rebuild.
+- Changer le libellé, le nom téléchargé ou le chemin : bloc `cv` dans
+  `src/config/portfolio.config.ts`.
+- Le chemin est résolu via `publicUrl()` (`src/utils/assets.ts`), donc il
+  fonctionne aussi sous un sous-dossier GitHub Pages.
+
 ### Liens sociaux et domaine
 
 - GitHub / LinkedIn : `href: ''` dans `portfolio.config.ts` → l'interface affiche
   « pending » sans inventer d'URL. Renseigner les URLs réelles pour les activer.
 - Domaine : remplacer `https://your-domain.example/` dans
   `index.html` (canonical, OG, Twitter, JSON-LD), `src/config/portfolio.config.ts`
-  (`seo.siteUrl`), `public/robots.txt` et `public/sitemap.xml`.
+  (`seo.siteUrl`), `public/robots.txt` et `public/sitemap.xml`. **Alternative
+  automatisée** : lancer le build avec `SITE_URL` ; `scripts/set-site-url.mjs`
+  (branché en `postbuild`) réécrit ces quatre fichiers dans `dist/` sans toucher
+  aux sources. C'est ce que fait le workflow GitHub Pages.
 - Image Open Graph : `public/og.png` (1200×630). Régénérable sous Windows avec
   `powershell -File scripts/make-og.ps1` (source : `public/og.svg`).
 
@@ -220,20 +240,67 @@ headless avec GPU réel (ANGLE / D3D11, Intel UHD 620) :
   dialogue contenu et défilable, scroll tactile sur la couche 3D (545 px).
 - `prefers-reduced-motion` : décor statique, aucune toile WebGL, intro absente.
 - WebGL désactivé : fallback CSS, contenu et titre intacts.
+- CV : quatre liens `download`, PDF servi en `200 application/pdf` (418 648 octets),
+  clic sur le lien → téléchargement initié sans quitter la page.
+- Sous-chemin GitHub Pages (`/seydou-diakite-portfolio/`) : build dédié, tous les
+  assets en 200 (favicon, manifest, OG, sitemap, robots, CV), aucune erreur console.
 - Console : 0 erreur, 0 requête échouée, 0 réponse HTTP ≥ 400.
 
-Rapport complet : `_pf-report.json` (racine du workspace). Script de vérification :
-`_verify-portfolio.mjs`.
+Rapport complet : `_pf-report.json` et `_pf-pages-report.json` (racine du
+workspace). Scripts de vérification : `_verify-portfolio.mjs`,
+`_verify-pages.mjs`.
 
 ---
 
 ## Déploiement
 
-1. `npm ci && npm run build`
-2. Publier `dist/` en statique (fallback SPA non nécessaire : une seule page).
-3. Mettre le domaine réel partout (voir ci-dessus), rebuild, puis vérifier
-   `/og.png`, `/sitemap.xml`, `/robots.txt`.
-4. Si le site est servi dans un sous-dossier, définir `base` dans
-   `vite.config.ts` et adapter les chemins absolus des fichiers publics.
+### GitHub Pages (recommandé)
 
-Aucune variable d'environnement, aucun backend, aucune base de données.
+Le dépôt contient `.github/workflows/deploy.yml`. Il construit le site sur chaque
+push vers `main` et le publie via GitHub Actions.
+
+1. Créer le dépôt distant et pousser `main` :
+
+   ```powershell
+   gh auth login
+   gh repo create seydou-diakite-portfolio --private --source . --push
+   ```
+
+2. Dans **Settings → Pages**, choisir **Source : GitHub Actions** (une seule
+   fois). Le workflow apparaît ensuite dans l'onglet **Actions**.
+3. Attendre la fin du job. L'URL est
+   `https://<compte>.github.io/seydou-diakite-portfolio/` pour un dépôt de
+   projet, ou `https://<compte>.github.io/` si le dépôt s'appelle
+   `<compte>.github.io`.
+
+Le workflow calcule tout seul :
+
+- `VITE_BASE` (`/<dépôt>/` ou `/` pour un dépôt utilisateur) ;
+- `SITE_URL`, réinjecté dans `index.html`, `sitemap.xml` et `robots.txt` par
+  `scripts/set-site-url.mjs`.
+
+Nom de domaine personnalisé : ajouter un fichier `public/CNAME` contenant le
+domaine, puis définir `SITE_URL` à la main dans le workflow (ou remplacer les
+placeholders dans les sources). Ensuite, Settings → Pages → Custom domain.
+
+Simuler le build Pages en local :
+
+```powershell
+$env:VITE_BASE='/seydou-diakite-portfolio/'
+$env:SITE_URL='https://<compte>.github.io/seydou-diakite-portfolio/'
+npm run build
+$env:VITE_BASE='/seydou-diakite-portfolio/'; npm run preview
+# → http://127.0.0.1:4174/seydou-diakite-portfolio/
+```
+
+Puis relancer `npm run build` sans variables pour un build à la racine.
+
+### Hébergement statique classique
+
+1. `npm ci && npm run build`
+2. Publier `dist/` en statique (une seule page, pas de fallback SPA nécessaire).
+3. Vérifier `/og.png`, `/sitemap.xml`, `/robots.txt` et `/cv/seydou-diakite-cv.pdf`.
+4. Sous-dossier : définir `VITE_BASE` au build (le reste suit automatiquement).
+
+Aucun backend, aucune base de données, aucune variable d'environnement requise
+pour le runtime.
